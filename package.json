@@ -1,0 +1,30 @@
+{
+  "name": "v4-fitness-walk-in-system",
+  "version": "1.0.0",
+  "description": "Modern Walk-in Client Management System for V4 Fitness & Rehab with BMI, BMR, TDEE calculations and PDF report generation.",
+  "author": "Yasar K",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "start": "npx serve .",
+    "dev": "npx serve .",
+    "lint": "echo \"No linter configured\"",
+    "format": "echo \"No formatter configured\""
+  },
+  "keywords": [
+    "fitness",
+    "gym",
+    "walk-in",
+    "client-management",
+    "bmi",
+    "bmr",
+    "tdee",
+    "health",
+    "javascript",
+    "frontend",
+    "html",
+    "css"
+  ],
+  "dependencies": {},
+  "devDependencies": {}
+}
