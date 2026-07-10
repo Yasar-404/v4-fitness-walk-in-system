@@ -24,21 +24,6 @@ This application helps fitness centers efficiently manage walk-in clients, calcu
 
 ---
 
-## 📸 Screenshots
-
-> Add screenshots inside the `/screenshots` folder.
-
-```
-screenshots/
-├── home.png
-├── summary.png
-├── history.png
-├── pdf-preview.png
-└── mobile.png
-```
-
----
-
 ## 🛠 Technologies Used
 
 - HTML5
