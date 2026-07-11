@@ -324,14 +324,31 @@ form{
 
 .form-group textarea,
 
-.form-group select{
-    width:100%;
-    padding:1rem 1.1rem;
-    background:rgba(209, 193, 193, 0.568);
-    color:var(--color-text);
-    border:1px solid var(--border-color);
-    border-radius:var(--radius-md);
-    transition:var(--transition);
+.form-group select {
+    width: 100%;
+    padding: 1rem 1.1rem;
+    background: rgba(2, 0, 0, 0.57);
+    color: var(--color-text);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+}
+
+.form-group select option {
+    background: #121923;
+    color: #ffffff;
+}
+
+.form-group select option:hover {
+    background: #4f8cff;
+}
+
+.form-group select option:checked {
+    background: #4f8cff;
+    color: #ffffff;
 }
 
 .form-group textarea{
@@ -365,7 +382,7 @@ form{
     border-color:var(--color-primary);
     box-shadow:
         0 0 0 4px rgba(79,140,255,.15);
-    background:rgba(255,255,255,.05);
+    background:rgba(29, 28, 28, 0.05);
 }
 
 .form-group input:disabled,
