@@ -1,30 +1,28 @@
 {
   "name": "v4-fitness-walk-in-system",
-  "version": "1.0.0",
-  "description": "Modern Walk-in Client Management System for V4 Fitness & Rehab with BMI, BMR, TDEE calculations and PDF report generation.",
-  "author": "Yasar K",
+  "version": "4.0.0",
+  "description": "Walk-in assessment sites for V4 Fitness Hub (Kodungaiyur, Madhavaram, Pattalam) with single-page A4 PDF reports. One source, one static site per branch.",
+  "author": "Yasar Designs",
   "license": "MIT",
   "private": true,
+  "engines": {
+    "node": ">=18"
+  },
   "scripts": {
-    "start": "npx serve .",
-    "dev": "npx serve .",
-    "lint": "echo \"No linter configured\"",
-    "format": "echo \"No formatter configured\""
+    "build": "node scripts/build.js",
+    "dev": "node scripts/build.js && node scripts/dev-server.js",
+    "serve": "node scripts/dev-server.js",
+    "test": "node --test \"tests/*.test.js\"",
+    "check": "npm test && npm run build"
   },
   "keywords": [
     "fitness",
     "gym",
     "walk-in",
-    "client-management",
+    "assessment",
     "bmi",
     "bmr",
     "tdee",
-    "health",
-    "javascript",
-    "frontend",
-    "html",
-    "css"
-  ],
-  "dependencies": {},
-  "devDependencies": {}
+    "pdf"
+  ]
 }

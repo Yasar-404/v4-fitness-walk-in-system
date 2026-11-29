@@ -1,109 +1,49 @@
 # Changelog
 
-All notable changes to this project are documented in this file.
+## [4.0.0] - 2026-11-29
 
-This project follows the principles of
-[Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
-and adheres to
-[Semantic Versioning](https://semver.org/).
+### Changed
+- Restructured into one source (`src/`) and one branch config (`config/branches.json`), with a build
+  (`scripts/build.js`) that generates a separate site per branch in `dist/<branch>/`. The three hand-copied
+  branch folders are gone.
+- Split the 900-line script into focused modules: core (constants, state, utils, calculations),
+  data (records), report (content, template, export), ui (form, snapshot, preview, records, toast) and main.
+- Storage code no longer touches the page; the UI refreshes itself after changes.
+- Builds add a content hash to `app.css` / `app.js`, so browsers load updates without a hard refresh.
+- Footer credit: "Crafted by Yasar Designs". On mobile, client details come before the snapshot and the footer is centred.
+- PDF downloads are named `V4-Walkin-<Name>-<Report No>.pdf`.
 
----
+### Added
+- Vercel deployment: `vercel.json` (tests + build, security and cache headers) and `build.js --out` / `SITE` for one site per Vercel project.
+- Unit tests (`npm test`, Node's built-in runner) for health calculations, report numbers, records and file names.
+- Local dev server (`npm run dev`) with branch index and folder redirects, plus `.editorconfig`.
+
+### Removed
+- Netlify `_redirects` (the sites are deployed on Vercel), `CONTRIBUTING.md` and `architecture.md` (covered by the README).
+
+### Fixed
+- The PDF lost all styling when the page was opened from a file. Report styles are now inlined in the page.
+- Rounded values had float artefacts (BMI 29.200000000000003) that showed in the CSV export.
+- General Fitness / Rehab clients at a healthy weight were told "Adjusted below maintenance" instead of
+  "Eat at maintenance", because calories are rounded to 10 kcal.
+
+## [3.0.0] - 2026-11-29
+
+- Split into three separate branch sites: `kodungaiyur/`, `madhavaram/` and `pattalam/`, for
+  kodungaiyurwalkin.v4fitness.in, madhavaramwalkin.v4fitness.in and pattalamwalkin.v4fitness.in.
+- Each site is fixed to its branch, with its address and phone in `js/branch.js`. Records stay private to each site.
+- Removed the branch picker, the main-domain portal, the branch filter, 2-page report code and v1 data migration.
+- Cleaned and merged the stylesheet into one set of final report styles.
+
+## [2.1.0] - 2026-11-29
+
+- Client report redesigned as a single A4 page that tightens automatically for long notes.
+
+## [2.0.0] - 2026-11-29
+
+- Premium redesign: live health snapshot, new fields (waist, lead source, health conditions, preferred slot),
+  four goals, branded PDF report, Print and Share, and a records drawer with search, edit, delete and CSV export.
 
 ## [1.0.0] - 2026-07-10
 
-### 🎉 Initial Release
-
-This is the first public release of the **V4 Fitness Hub – Walk-in Client Management System**.
-
-### Added
-
-- Walk-in client registration form
-- Responsive UI built with HTML5, CSS3, and JavaScript
-- Modern glassmorphism-inspired interface
-- Client history using Local Storage
-- BMI (Body Mass Index) calculator
-- BMR (Basal Metabolic Rate) calculator
-- TDEE (Total Daily Energy Expenditure) calculator
-- Target weight estimation
-- Daily calorie recommendation
-- Estimated fitness duration calculation
-- PDF preview functionality
-- PDF export using jsPDF and html2canvas
-- Printable client report layout
-- Package recommendation section
-- Health information and remarks section
-- Mobile responsive design
-- Custom favicon support
-- Project documentation
-
-### Improved
-
-- Refactored HTML into semantic HTML5 structure
-- Organized CSS using a component-based architecture
-- Refactored JavaScript into reusable functions
-- Improved accessibility with proper labels and semantic elements
-- Cleaner folder structure for maintainability
-- Better typography and spacing
-- Improved responsive behavior
-- Better naming conventions throughout the project
-
-### Fixed
-
-- Fixed logo loading issue during PDF generation
-- Fixed HTML nesting and closing tag issues
-- Improved Local Storage record handling
-- Fixed activity value handling for saved records
-- Improved form validation logic
-- Improved PDF rendering consistency
-
----
-
-## Planned (v1.1.0)
-
-### Features
-
-- Search clients
-- Filter by date
-- Edit existing client
-- Delete individual records
-- Export all client data
-- Import client data
-- Toast notifications
-- Loading indicators
-- Dark/Light theme switch
-- QR code in generated PDF
-- Dashboard analytics
-- Monthly client statistics
-
----
-
-## Planned (v2.0.0)
-
-### Major Improvements
-
-- React + Vite migration
-- TypeScript support
-- Firebase integration
-- Authentication
-- Cloud database
-- Admin dashboard
-- Appointment scheduling
-- Nutrition planner
-- Workout planner
-- Email PDF reports
-- Multi-user support
-- REST API integration
-
----
-
-## Author
-
-**Yasar K**
-
-Frontend Developer & UI/UX Designer
-
-Portfolio:
-https://yasardesigns.framer.website
-
-Behance:
-https://www.behance.net/yasardesigns
+- Initial walk-in form with BMI, BMR and TDEE, local history and PDF export.
