@@ -2,18 +2,20 @@
 'use strict';
 
 /*
- * Builds one deployable static site per branch:
+ * Builds the single walk-in site (one deployment, one domain):
  *
- *   src/ + config/branches.json  →  dist/<branch-id>/
- *       index.html   template with branch details + inlined report CSS
- *       app.js       all scripts in SCRIPT_ORDER, wrapped in one IIFE
- *       app.css      app styles
- *       assets/      logo + icons
+ *   src/ + config/branches.json  →  dist/
+ *       index.html        branch directory  (/)
+ *       <branch>.html     one page per branch (/kodungaiyur, /madhavaram, …)
+ *       404.html          unknown paths
+ *       app.js            shared app bundle (scripts in SCRIPT_ORDER, one IIFE)
+ *       app.css           shared styles
+ *       assets/           logo + icons
  *
- * Usage:  node scripts/build.js                        all branches → dist/<id>/
- *         node scripts/build.js pattalam               one branch   → dist/pattalam/
- *         node scripts/build.js pattalam --out public  one branch   → public/   (Vercel)
- *         SITE=pattalam node scripts/build.js --out public
+ * Each branch page embeds its own branch config (#app-config); the app reads
+ * the branch from the page it was served on, never from user input.
+ *
+ * Usage:  node scripts/build.js [outDir]     (default: dist)
  */
 
 const fs = require('fs');
@@ -24,65 +26,71 @@ const { SCRIPT_ORDER } = require('./sources');
 
 const ROOT = path.resolve(__dirname, '..');
 const SRC = path.join(ROOT, 'src');
-const DIST = path.join(ROOT, 'dist');
-const CONFIG = path.join(ROOT, 'config', 'branches.json');
+const CONFIG_FILE = path.join(ROOT, 'config', 'branches.json');
+
+// Names that would clash with generated files or URLs
+const RESERVED_IDS = new Set(['index', '404', 'app', 'assets', 'api']);
+
+class BuildError extends Error {}
 
 const read = (...p) => fs.readFileSync(path.join(...p), 'utf8');
 const hash = (text) => crypto.createHash('sha256').update(text).digest('hex').slice(0, 10);
-const escHtml = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const escHtml = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+// JSON safe to embed inside <script type="application/json">
+const embedJson = (value) => JSON.stringify(value).replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026');
 
-function fail(message) {
-    console.error(`\n✖ Build failed: ${message}\n`);
-    process.exit(1);
-}
+function loadConfig(file = CONFIG_FILE) {
+    const config = JSON.parse(fs.readFileSync(file, 'utf8'));
+    const { site, brand, branches } = config;
+    if (!site || !site.domain) throw new BuildError('config needs site.domain');
+    if (!brand || !brand.name) throw new BuildError('config needs brand.name');
+    if (!Array.isArray(branches) || !branches.length) throw new BuildError('config needs at least one branch');
 
-function loadConfig() {
-    const config = JSON.parse(read(CONFIG));
-    const { brand, branches } = config;
-    if (!brand || !brand.name) fail('config/branches.json needs brand.name');
-    if (!Array.isArray(branches) || !branches.length) fail('config/branches.json needs a branches list');
-
-    const required = ['id', 'code', 'name', 'addressLines', 'phone', 'domain'];
+    const required = ['id', 'code', 'name', 'addressLines', 'phone'];
     const seen = { id: new Set(), code: new Set() };
     for (const b of branches) {
         const missing = required.filter((k) => !b[k] || (Array.isArray(b[k]) && !b[k].length));
-        if (missing.length) fail(`branch "${b.id || '?'}" is missing: ${missing.join(', ')}`);
-        if (!/^[a-z0-9-]+$/.test(b.id)) fail(`branch id "${b.id}" must be lowercase letters, numbers or dashes`);
+        if (missing.length) throw new BuildError(`branch "${b.id || '?'}" is missing: ${missing.join(', ')}`);
+        if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(b.id)) throw new BuildError(`branch id "${b.id}" must be lowercase letters, numbers and single dashes (it is the URL path)`);
+        if (RESERVED_IDS.has(b.id)) throw new BuildError(`branch id "${b.id}" is reserved`);
+        if (!/^[A-Z]{2,5}$/.test(b.code)) throw new BuildError(`branch code "${b.code}" must be 2–5 capital letters`);
         for (const key of ['id', 'code']) {
-            if (seen[key].has(b[key])) fail(`duplicate branch ${key} "${b[key]}"`);
+            if (seen[key].has(b[key])) throw new BuildError(`duplicate branch ${key} "${b[key]}"`);
             seen[key].add(b[key]);
         }
     }
     return config;
 }
 
-function bundleScripts(brand, branch) {
-    const { domain, ...branchData } = branch; // domain is build/deploy info only
+function bundleScripts(brand) {
     const parts = SCRIPT_ORDER.map((file) => `// ---- src/scripts/${file} ----\n${read(SRC, 'scripts', file).trim()}\n`);
     const js = [
-        `/*! ${brand.name} · Walk-in Assessment · ${branch.name} · generated by scripts/build.js, do not edit */`,
+        `/*! ${brand.name} · Walk-in Assessment · generated by scripts/build.js, do not edit */`,
         '(function () {',
         "'use strict';",
-        '',
-        `const BRANCH = Object.freeze(${JSON.stringify(branchData, null, 4)});`,
-        `const BRAND = Object.freeze(${JSON.stringify(brand, null, 4)});`,
         '',
         parts.join('\n'),
         '})();',
         ''
     ].join('\n');
 
-    try { new vm.Script(js, { filename: `dist/${branch.id}/app.js` }); }
-    catch (err) { fail(`syntax error in bundle for ${branch.id}: ${err.message}`); }
+    try { new vm.Script(js, { filename: 'dist/app.js' }); }
+    catch (err) { throw new BuildError(`syntax error in app bundle: ${err.message}`); }
     return js;
 }
 
-function renderHtml(template, values) {
-    const html = template.replace(/\{\{([A-Z_]+)\}\}/g, (match, key) => {
-        if (!(key in values)) fail(`unknown placeholder ${match} in src/index.html`);
+function fill(template, values, name) {
+    return template.replace(/\{\{([A-Z_]+)\}\}/g, (match, key) => {
+        if (!(key in values)) throw new BuildError(`unknown placeholder ${match} in ${name}`);
         return values[key];
     });
-    return html;
+}
+
+function branchLinks(branches) {
+    return branches.map((b) => `        <a class="gate__link" href="/${b.id}">
+            <span><strong>${escHtml(b.name)}</strong><small>${escHtml(b.addressLines.join(', '))}</small></span>
+            <span>/${b.id} →</span>
+        </a>`).join('\n');
 }
 
 function copyDir(from, to) {
@@ -94,55 +102,48 @@ function copyDir(from, to) {
     }
 }
 
-function buildBranch(branch, brand, shared, out = path.join(DIST, branch.id)) {
-    fs.rmSync(out, { recursive: true, force: true });
-    fs.mkdirSync(out, { recursive: true });
+function build({ outDir = path.join(ROOT, 'dist'), configFile = CONFIG_FILE, log = console.log } = {}) {
+    const { site, brand, branches } = loadConfig(configFile);
+    const css = read(SRC, 'styles', 'app.css');
+    const js = bundleScripts(brand);
+    const reportCss = read(SRC, 'styles', 'report.css').trimEnd().split('\n').map((l) => (l ? `        ${l}` : l)).join('\n');
+    const common = { BRAND_NAME: escHtml(brand.name), CSS_HASH: hash(css), JS_HASH: hash(js), BRANCH_LINKS: branchLinks(branches) };
 
-    const js = bundleScripts(brand, branch);
-    const html = renderHtml(shared.template, {
-        BRAND_NAME: escHtml(brand.name),
-        BRANCH_NAME: escHtml(branch.name),
-        CSS_HASH: hash(shared.css),
-        JS_HASH: hash(js),
-        REPORT_CSS: shared.reportCss
-    });
+    fs.rmSync(outDir, { recursive: true, force: true });
+    fs.mkdirSync(outDir, { recursive: true });
+    fs.writeFileSync(path.join(outDir, 'app.js'), js);
+    fs.writeFileSync(path.join(outDir, 'app.css'), css);
+    copyDir(path.join(SRC, 'assets'), path.join(outDir, 'assets'));
 
-    fs.writeFileSync(path.join(out, 'index.html'), html);
-    fs.writeFileSync(path.join(out, 'app.js'), js);
-    fs.writeFileSync(path.join(out, 'app.css'), shared.css);
-    copyDir(path.join(SRC, 'assets'), path.join(out, 'assets'));
+    const write = (file, html) => fs.writeFileSync(path.join(outDir, file), html);
+    write('index.html', fill(read(SRC, 'pages', 'home.html'), common, 'home.html'));
+    write('404.html', fill(read(SRC, 'pages', '404.html'), common, '404.html'));
 
-    const kb = Math.round((html.length + js.length + shared.css.length) / 1024);
-    const shown = path.relative(ROOT, out).split(path.sep).join('/');
-    console.log(`  ✓ ${shown}/  →  https://${branch.domain}  (${kb} KB)`);
-}
-
-function parseArgs(argv) {
-    const args = { site: process.env.SITE || '', out: '' };
-    for (let i = 0; i < argv.length; i += 1) {
-        if (argv[i] === '--out') args.out = argv[++i] || fail('--out needs a folder name');
-        else if (!argv[i].startsWith('-')) args.site = argv[i];
-        else fail(`unknown option ${argv[i]}`);
+    const branchTemplate = read(SRC, 'pages', 'branch.html');
+    for (const branch of branches) {
+        write(`${branch.id}.html`, fill(branchTemplate, {
+            ...common,
+            BRANCH_NAME: escHtml(branch.name),
+            BRANCH_PATH: `/${branch.id}`,
+            REPORT_CSS: reportCss,
+            APP_CONFIG: embedJson({ branch, brand })
+        }, 'branch.html'));
     }
-    return args;
+
+    log(`Built ${path.relative(ROOT, outDir) || '.'}/ for https://${site.domain}`);
+    log(`  /            branch directory`);
+    branches.forEach((b) => log(`  /${b.id.padEnd(12)} ${b.name} (${b.code})`));
+    log(`  (other)      404`);
+    return { site, brand, branches };
 }
 
-function main() {
-    const { brand, branches } = loadConfig();
-    const { site, out } = parseArgs(process.argv.slice(2));
-    if (out && !site) fail('--out builds a single site: pass the branch id, or set the SITE environment variable');
-    const targets = site ? branches.filter((b) => b.id === site) : branches;
-    if (!targets.length) fail(`no branch "${site}" in config/branches.json (choose: ${branches.map((b) => b.id).join(', ')})`);
+module.exports = { build, loadConfig, BuildError };
 
-    const shared = {
-        template: read(SRC, 'index.html'),
-        css: read(SRC, 'styles', 'app.css'),
-        reportCss: read(SRC, 'styles', 'report.css').trimEnd().split('\n').map((l) => (l ? `        ${l}` : l)).join('\n')
-    };
-
-    if (!site) fs.rmSync(DIST, { recursive: true, force: true });
-    console.log(`Building ${targets.length} branch site${targets.length > 1 ? 's' : ''}:`);
-    targets.forEach((branch) => buildBranch(branch, brand, shared, out ? path.resolve(ROOT, out) : undefined));
+if (require.main === module) {
+    try {
+        build({ outDir: process.argv[2] ? path.resolve(ROOT, process.argv[2]) : undefined });
+    } catch (err) {
+        console.error(`\n✖ Build failed: ${err.message}\n`);
+        process.exit(1);
+    }
 }
-
-main();

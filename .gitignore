@@ -19,6 +19,5 @@ package-lock.json
 Thumbs.db
 Desktop.ini
 
-# Vercel build output
-public/
+# Vercel
 .vercel/

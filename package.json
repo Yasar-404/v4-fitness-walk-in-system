@@ -1,7 +1,7 @@
 {
   "name": "v4-fitness-walk-in-system",
-  "version": "4.0.0",
-  "description": "Walk-in assessment sites for V4 Fitness Hub (Kodungaiyur, Madhavaram, Pattalam) with single-page A4 PDF reports. One source, one static site per branch.",
+  "version": "5.0.0",
+  "description": "Walk-in assessment for V4 Fitness Hub at walkin.v4fitness.in: one app with a route per branch (Kodungaiyur, Madhavaram, Pattalam) and single-page A4 PDF reports.",
   "author": "Yasar Designs",
   "license": "MIT",
   "private": true,

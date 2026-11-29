@@ -1,4 +1,7 @@
 {
+  "site": {
+    "domain": "walkin.v4fitness.in"
+  },
   "brand": {
     "name": "V4 Fitness Hub",
     "tagline": "Fitness · Strength · Rehab",
@@ -13,8 +16,7 @@
         "Sidco Main Road, Kaviarasu Kannadhasan Nagar",
         "Kodungaiyur, Chennai – 600118"
       ],
-      "phone": "90802 31838",
-      "domain": "kodungaiyurwalkin.v4fitness.in"
+      "phone": "90802 31838"
     },
     {
       "id": "madhavaram",
@@ -24,8 +26,7 @@
         "No. 2, Madhavaram Red Hills Road",
         "Madhavaram, Chennai – 600060"
       ],
-      "phone": "78451 00604",
-      "domain": "madhavaramwalkin.v4fitness.in"
+      "phone": "78451 00604"
     },
     {
       "id": "pattalam",
@@ -35,8 +36,7 @@
         "Pulianthope High Road, Pattalam",
         "Choolai, Chennai – 600012"
       ],
-      "phone": "99405 37043",
-      "domain": "pattalamwalkin.v4fitness.in"
+      "phone": "99405 37043"
     }
   ]
 }

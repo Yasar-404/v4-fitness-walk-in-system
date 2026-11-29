@@ -7,13 +7,14 @@
     <meta name="theme-color" content="#06080C">
     <meta name="robots" content="noindex, nofollow">
 
-    <link rel="icon" type="image/png" sizes="64x64" href="./assets/favicon.png">
-    <link rel="icon" type="image/png" sizes="512x512" href="./assets/icon-512.png">
-    <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="64x64" href="/assets/favicon.png">
+    <link rel="icon" type="image/png" sizes="512x512" href="/assets/icon-512.png">
+    <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="./app.css?v={{CSS_HASH}}">
+    <link rel="stylesheet" href="/app.css?v={{CSS_HASH}}">
+    <script id="app-config" type="application/json">{{APP_CONFIG}}</script>
     <style id="reportStyles">
 {{REPORT_CSS}}
     </style>
@@ -23,8 +24,8 @@
 
 <header class="topbar">
     <div class="topbar__inner">
-        <a class="brand" href="./" aria-label="New assessment">
-            <span class="brand__mark"><img src="./assets/logo.png" alt=""></span>
+        <a class="brand" href="{{BRANCH_PATH}}" aria-label="New assessment">
+            <span class="brand__mark"><img src="/assets/logo.png" alt=""></span>
             <span class="brand__text">
                 <strong>V4 Fitness Hub</strong>
                 <small>Walk-in Assessment</small>
@@ -362,7 +363,7 @@
 </main>
 
 <footer class="site-footer">
-    <p>© <span id="year"></span> V4 Fitness Hub · <span id="footerBranch">{{BRANCH_NAME}}</span></p>
+    <p>© <span id="year"></span> {{BRAND_NAME}} · <span id="footerBranch">{{BRANCH_NAME}}</span></p>
     <p>Crafted by Yasar Designs</p>
 </footer>
 
@@ -427,8 +428,8 @@
 <!-- Off-screen A4 report used for PDF + print -->
 <div id="reportStage" class="report-stage" aria-hidden="true"></div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" defer></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
-<script src="./app.js?v={{JS_HASH}}" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" integrity="sha384-ZZ1pncU3bQe8y31yfZdMFdSpttDoPmOZg2wguVK9almUodir1PghgT0eY7Mrty8H" crossorigin="anonymous" referrerpolicy="no-referrer" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" integrity="sha384-JcnsjUPPylna1s1fvi1u12X5qjY5OL56iySh75FdtrwhO/SWXgMjoVqcKyIIWOLk" crossorigin="anonymous" referrerpolicy="no-referrer" defer></script>
+<script src="/app.js?v={{JS_HASH}}" defer></script>
 </body>
 </html>

@@ -95,11 +95,17 @@ function onRecordAction(e) {
 function exportCsv() {
     const records = getRecords();
     if (!records.length) { toast('No records to export', 'err'); return; }
-    const cell = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const cell = (v) => `"${csvSafe(v).replace(/"/g, '""')}"`;
     const csv = [CSV_COLUMNS.map((c) => cell(c[0])).join(',')]
         .concat(records.map((r) => CSV_COLUMNS.map((c) => cell(c[1](r))).join(',')))
         .join('\r\n');
-    saveFile(new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' }), `V4-Walkins-${BRANCH.name}-${todayISO()}.csv`);
+    saveFile(new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' }), `V4-Walkins-${BRANCH.name}-${todayISO()}.csv`);
+}
+
+// Stops spreadsheet apps from running typed-in text such as =HYPERLINK(...) as a formula
+function csvSafe(value) {
+    const text = String(value ?? '');
+    return /^[=+\-@\t\r]/.test(text) ? `'${text}` : text;
 }
 
 function deleteAllRecords() {

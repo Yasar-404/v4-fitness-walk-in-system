@@ -5,14 +5,14 @@
 // Inline the logo so html2canvas never hits a tainted-canvas error
 async function loadLogo() {
     try {
-        const blob = await (await fetch('./assets/logo.png')).blob();
+        const blob = await (await fetch('/assets/logo.png')).blob();
         state.logoSrc = await new Promise((resolve, reject) => {
             const fr = new FileReader();
             fr.onload = () => resolve(fr.result);
             fr.onerror = reject;
             fr.readAsDataURL(blob);
         });
-    } catch { /* keep the relative path (e.g. when opened from file://) */ }
+    } catch { /* keep the plain image path */ }
 }
 
 async function waitForAssets(root) {

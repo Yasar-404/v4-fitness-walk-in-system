@@ -6,6 +6,7 @@
  * names defined by files listed above it (functions are hoisted).
  */
 const SCRIPT_ORDER = [
+    'core/config.js',
     'core/constants.js',
     'core/state.js',
     'core/utils.js',

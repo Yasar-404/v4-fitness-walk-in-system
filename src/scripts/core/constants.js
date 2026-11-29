@@ -1,9 +1,11 @@
 /* ==========================================================
    Constants
-   BRANCH and BRAND are injected by the build from config/branches.json.
+   BRANCH and BRAND come from core/config.js.
 ========================================================== */
 
-const STORAGE_KEY = 'v4_walkin_records';
+// One domain serves every branch, and browsers share storage per domain,
+// so each branch keeps its records under its own key.
+const STORAGE_PREFIX = 'v4_walkin_records';
 
 const PDF_SCALE = 2.5;    // canvas px per CSS px (≈ 240 dpi on A4)
 const PDF_QUALITY = 0.94; // JPEG quality

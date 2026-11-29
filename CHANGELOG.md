@@ -1,5 +1,27 @@
 # Changelog
 
+## [5.0.0] - 2026-11-29
+
+### Changed
+- One application on one domain, `walkin.v4fitness.in`, with a route per branch: `/kodungaiyur`, `/madhavaram`, `/pattalam`.
+  Replaces the three per-branch Vercel projects and domains.
+- The build outputs a single site: `index.html` (branch list), `<branch>.html` per branch, `404.html`, and one shared
+  `app.js` / `app.css`. Branch details are embedded in each branch page; `app.js` contains no branch data.
+- Records are stored per branch (`v4_walkin_records:<branch-id>`), because all branches now share one domain's storage.
+  Saved records always take their branch from the page, and a branch only lists its own records.
+- `vercel.json` now builds one project (no `SITE` variable), with clean URLs and no trailing slashes.
+
+### Added
+- Branch directory at `/` and a 404 page for unknown paths.
+- Content Security Policy, plus Subresource Integrity on the html2canvas and jsPDF CDN scripts.
+- CSV export neutralises cells that spreadsheets would run as formulas (`=`, `+`, `-`, `@`).
+- Config validation: URL-safe, unique, non-reserved branch ids and unique codes.
+- Dev server that mirrors Vercel: clean URLs, case-sensitive paths, 404 status, headers from `vercel.json`.
+- Tests for branch isolation on one domain, branch spoofing, routing output, SRI, HTML/JSON escaping and config validation (33 tests).
+
+### Fixed
+- Report number and date in the page header no longer break across lines on tablets.
+
 ## [4.0.0] - 2026-11-29
 
 ### Changed

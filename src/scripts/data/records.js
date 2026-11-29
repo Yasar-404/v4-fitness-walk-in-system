@@ -1,15 +1,22 @@
 /* ==========================================================
-   Records — browser localStorage (separate for each branch domain)
-   No DOM access here; the UI refreshes itself after changes.
+   Records — browser localStorage, one key per branch
+   (v4_walkin_records:<branch-id>). No DOM access here.
 ========================================================== */
 
+const storageKey = () => `${STORAGE_PREFIX}:${BRANCH.id}`;
+
+// Only this branch's records, even if the stored list was edited by hand
 function getRecords() {
-    try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); }
-    catch { return []; }
+    try {
+        const list = JSON.parse(localStorage.getItem(storageKey()) || '[]');
+        return Array.isArray(list) ? list.filter((r) => r && r.branch === BRANCH.id) : [];
+    } catch {
+        return [];
+    }
 }
 
 function saveRecords(records) {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+    localStorage.setItem(storageKey(), JSON.stringify(records));
 }
 
 // V4-KDG-261129-01: branch code, visit date (YYMMDD), running number for that day
@@ -21,8 +28,10 @@ function nextReportNo(dateISO, records = getRecords()) {
     return `${prefix}${String(Math.max(0, ...used) + 1).padStart(2, '0')}`;
 }
 
-// Creates a new record, or updates `existing` in place (keeping its id and report no.)
-function upsertRecord(data, existing) {
+// Creates a new record, or updates `existing` in place (keeping its id and report no.).
+// The branch always comes from the page, never from the submitted data.
+function upsertRecord(input, existing) {
+    const data = { ...input, branch: BRANCH.id };
     const records = getRecords();
     let record;
     if (existing) {
