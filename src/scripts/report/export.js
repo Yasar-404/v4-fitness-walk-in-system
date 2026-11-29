@@ -56,7 +56,7 @@ function getPdfBlob(record) {
     return state.pdfCache.promise;
 }
 
-// e.g. V4-Walkin-Arun-Kumar-V4-KDG-261129-01.pdf
+// e.g. V4-Walkin-Samantha-V4-KDG-261129-01.pdf
 function pdfFileName(record) {
     const name = String(record.name)
         .split(/[^A-Za-z0-9]+/).filter(Boolean)
